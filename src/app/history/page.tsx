@@ -18,6 +18,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { useToast } from "@/components/ui/Toast";
 import { ReceiptModal } from "@/components/ReceiptModal";
+import { PageLoader } from "@/components/ui/LoadingState";
 import {
   formatBusinessDate,
   formatDateTimeIST,
@@ -316,9 +317,7 @@ export default function OrderHistoryPage() {
 
       {/* Orders List */}
       {loading ? (
-        <div className="py-12 text-center text-sm text-[var(--color-text-secondary)]">
-          Loading orders...
-        </div>
+        <PageLoader label="Loading order history..." />
       ) : orders.length === 0 ? (
         <div className="py-12 text-center card-minimal text-sm text-[var(--color-text-secondary)]">
           No orders match the selected filters.
@@ -605,11 +604,11 @@ export default function OrderHistoryPage() {
             <Button
               type="button"
               variant="danger"
-              disabled={deleting}
+              loading={deleting}
               onClick={handleDeleteOrder}
               fullWidth
             >
-              <Trash2 className="w-4 h-4" />
+              {!deleting && <Trash2 className="w-4 h-4" />}
               {deleting ? "Deleting..." : "Delete Order"}
             </Button>
           </div>

@@ -125,8 +125,8 @@ export function OpenCounterModal({
           <Button type="button" variant="outline" onClick={onClose} fullWidth>
             Cancel
           </Button>
-          <Button type="submit" variant="gold" disabled={loading} fullWidth>
-            <Play className="w-4 h-4" />
+          <Button type="submit" variant="gold" loading={loading} fullWidth>
+            {!loading && <Play className="w-4 h-4" />}
             {loading ? "Opening..." : "Open Counter"}
           </Button>
         </div>
@@ -315,8 +315,8 @@ export function CloseCounterModal({
           <Button type="button" variant="outline" onClick={onClose} fullWidth>
             Cancel
           </Button>
-          <Button type="submit" variant="danger" disabled={loading} fullWidth>
-            <Square className="w-4 h-4" />
+          <Button type="submit" variant="danger" loading={loading} fullWidth>
+            {!loading && <Square className="w-4 h-4" />}
             {loading ? "Closing..." : "Close Counter"}
           </Button>
         </div>

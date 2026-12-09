@@ -542,11 +542,12 @@ export default function NewOrderPage() {
             variant="gold"
             size="lg"
             fullWidth
-            disabled={cartLines.length === 0 || submitting}
+            loading={submitting}
+            disabled={cartLines.length === 0}
             onClick={handleCheckout}
             className="text-base tracking-wide"
           >
-            <CheckCircle2 className="w-5 h-5" />
+            {!submitting && <CheckCircle2 className="w-5 h-5" />}
             {submitting
               ? "COMPLETING..."
               : isFreeOrder

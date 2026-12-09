@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
+import { PageLoader } from "@/components/ui/LoadingState";
 import { useToast } from "@/components/ui/Toast";
 import {
   OpenCounterModal,
@@ -49,24 +50,31 @@ export default function ExpensesPage() {
   const [openCounterOpen, setOpenCounterOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Expense | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   const loadData = useCallback(async () => {
-    const sp = new URLSearchParams();
-    if (filterCat) sp.set("category", filterCat);
-    if (filterMethod) sp.set("paymentMethod", filterMethod);
-    if (filterDate) sp.set("businessDate", filterDate);
+    setLoading(true);
+    try {
+      const sp = new URLSearchParams();
+      if (filterCat) sp.set("category", filterCat);
+      if (filterMethod) sp.set("paymentMethod", filterMethod);
+      if (filterDate) sp.set("businessDate", filterDate);
 
-    const [expRes, sesRes] = await Promise.all([
-      fetch(`/api/expenses?${sp.toString()}`),
-      fetch("/api/sessions"),
-    ]);
-    const expJson = await expRes.json();
-    const sesJson = await sesRes.json();
-    setExpenses(expJson.expenses ?? []);
-    setActiveSession(sesJson.activeSession ?? null);
-    setClosedSessions(
-      (sesJson.sessions ?? []).filter((s: CounterSession) => s.status === "closed")
-    );
+      const [expRes, sesRes] = await Promise.all([
+        fetch(`/api/expenses?${sp.toString()}`),
+        fetch("/api/sessions"),
+      ]);
+      const expJson = await expRes.json();
+      const sesJson = await sesRes.json();
+      setExpenses(expJson.expenses ?? []);
+      setActiveSession(sesJson.activeSession ?? null);
+      setClosedSessions(
+        (sesJson.sessions ?? []).filter((s: CounterSession) => s.status === "closed")
+      );
+    } finally {
+      setLoading(false);
+    }
   }, [filterCat, filterMethod, filterDate]);
 
   useEffect(() => {
@@ -101,6 +109,7 @@ export default function ExpensesPage() {
       return;
     }
 
+    setSaving(true);
     try {
       const url = editing ? `/api/expenses/${editing.id}` : "/api/expenses";
       const method = editing ? "PATCH" : "POST";
@@ -131,6 +140,8 @@ export default function ExpensesPage() {
       loadData();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Error", "error");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -249,7 +260,9 @@ export default function ExpensesPage() {
       </div>
 
       {/* Expense List */}
-      {expenses.length === 0 ? (
+      {loading && expenses.length === 0 ? (
+        <PageLoader label="Loading expenses..." />
+      ) : expenses.length === 0 ? (
         <div className="py-12 text-center card-minimal text-sm text-[var(--color-text-secondary)]">
           No expenses recorded yet.
         </div>
@@ -414,8 +427,8 @@ export default function ExpensesPage() {
             >
               Cancel
             </Button>
-            <Button type="submit" variant="primary" fullWidth>
-              {editing ? "Save Changes" : "Save Expense"}
+            <Button type="submit" variant="primary" loading={saving} fullWidth>
+              {saving ? "Saving..." : editing ? "Save Changes" : "Save Expense"}
             </Button>
           </div>
         </form>
@@ -470,11 +483,11 @@ export default function ExpensesPage() {
             <Button
               type="button"
               variant="danger"
-              disabled={deleting}
+              loading={deleting}
               onClick={handleDeleteExpense}
               fullWidth
             >
-              <Trash2 className="w-4 h-4" />
+              {!deleting && <Trash2 className="w-4 h-4" />}
               {deleting ? "Deleting..." : "Delete Expense"}
             </Button>
           </div>

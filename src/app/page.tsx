@@ -29,6 +29,7 @@ import {
   OpenCounterModal,
 } from "@/components/CounterModal";
 import { ReceiptModal } from "@/components/ReceiptModal";
+import { DashboardSkeleton } from "@/components/ui/LoadingState";
 import {
   formatBusinessDate,
   formatDateTimeIST,
@@ -313,6 +314,10 @@ export default function DashboardPage() {
       </div>
 
       {/* Main Business Metrics (4 Unified Ledger·Ember Cards) */}
+      {loading && !data ? (
+        <DashboardSkeleton />
+      ) : (
+      <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* 1. Total Sales (Inverse #1c1d1f Hero Card with Cash & UPI mini-KPIs) */}
         <div className="rounded-[16px] border border-[var(--color-border-inverse)] bg-[var(--color-surface-inverse)] text-[var(--color-text-on-inverse)] p-5 flex flex-col justify-between">
@@ -751,6 +756,8 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
+      </>
+      )}
 
       <OpenCounterModal
         open={openModal}

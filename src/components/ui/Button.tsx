@@ -1,17 +1,20 @@
 "use client";
 
 import React from "react";
+import { Loader2 } from "lucide-react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "gold" | "secondary" | "outline" | "danger" | "ghost";
   size?: "sm" | "md" | "lg";
   fullWidth?: boolean;
+  loading?: boolean;
 }
 
 export function Button({
   variant = "primary",
   size = "md",
   fullWidth = false,
+  loading = false,
   className = "",
   children,
   disabled,
@@ -45,9 +48,10 @@ export function Button({
       className={`${base} ${variants[variant]} ${sizes[size]} ${
         fullWidth ? "w-full" : ""
       } ${className}`}
-      disabled={disabled}
+      disabled={disabled || loading}
       {...props}
     >
+      {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
       {children}
     </button>
   );
