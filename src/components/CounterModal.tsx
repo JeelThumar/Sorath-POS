@@ -49,7 +49,15 @@ export function OpenCounterModal({
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to open counter");
+      if (!res.ok) {
+        if (res.status === 409 || data.code === "SESSION_ALREADY_OPEN") {
+          showToast(data.error || "Counter is already open — synced.", "info");
+          onSuccess();
+          onClose();
+          return;
+        }
+        throw new Error(data.error || "Failed to open counter");
+      }
       showToast(`Counter opened for ${formatBusinessDate(businessDate)}`, "success");
       onSuccess();
       onClose();

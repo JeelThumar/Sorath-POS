@@ -192,7 +192,12 @@ export default function DashboardPage() {
                 Close Counter
               </Button>
             ) : (
-              <Button variant="primary" size="md" onClick={() => setOpenModal(true)}>
+              <Button
+                variant="primary"
+                size="md"
+                disabled={!data && loading}
+                onClick={() => setOpenModal(true)}
+              >
                 <Play className="w-4 h-4" />
                 Open Counter
               </Button>

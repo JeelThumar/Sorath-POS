@@ -27,6 +27,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    await ensureHydratedFromSupabase();
     const body = await req.json();
     const user = getAuthUserFromRequest(req);
     const session = openSession({

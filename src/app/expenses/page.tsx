@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Plus, Edit2, Banknote, Smartphone } from "lucide-react";
+import { Plus, Edit2, Trash2, Banknote, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
@@ -46,6 +46,8 @@ export default function ExpensesPage() {
 
   const [sessionRequiredOpen, setSessionRequiredOpen] = useState(false);
   const [openCounterOpen, setOpenCounterOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Expense | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadData = useCallback(async () => {
     const sp = new URLSearchParams();
@@ -128,6 +130,27 @@ export default function ExpensesPage() {
       loadData();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Error", "error");
+    }
+  }
+
+  async function handleDeleteExpense() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/expenses/${deleteTarget.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: "Deleted from expenses" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to delete expense");
+      showToast(`Expense "${deleteTarget.title}" deleted`, "success");
+      setDeleteTarget(null);
+      loadData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Error deleting expense", "error");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -268,6 +291,14 @@ export default function ExpensesPage() {
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(exp)}
+                  className="w-9 h-9 rounded-full bg-[#fdecec] flex items-center justify-center text-[var(--color-status-expense)] cursor-pointer hover:bg-[#fbd5d5]"
+                  aria-label="Delete expense"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
             </div>
           ))}
@@ -391,6 +422,49 @@ export default function ExpensesPage() {
         onClose={() => setOpenCounterOpen(false)}
         onSuccess={loadData}
       />
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        title="Delete Expense"
+        subtitle={
+          deleteTarget
+            ? `${deleteTarget.title} • ${formatINR(deleteTarget.amount)}`
+            : ""
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-[var(--color-text-secondary)]">
+            Are you sure you want to permanently delete{" "}
+            <span className="font-semibold text-[var(--color-text-primary)]">
+              {deleteTarget?.title}
+            </span>{" "}
+            ({deleteTarget ? formatINR(deleteTarget.amount) : ""})? This will
+            update cash reconciliation and reports.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={deleting}
+              onClick={() => setDeleteTarget(null)}
+              fullWidth
+            >
+              Keep Expense
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              disabled={deleting}
+              onClick={handleDeleteExpense}
+              fullWidth
+            >
+              <Trash2 className="w-4 h-4" />
+              {deleting ? "Deleting..." : "Delete Expense"}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

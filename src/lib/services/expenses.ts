@@ -194,3 +194,40 @@ export function updateExpense(
   tx();
   return db.prepare("SELECT * FROM expenses WHERE id = ?").get(id) as Expense;
 }
+
+export function deleteExpense(
+  id: string,
+  reason = "Deleted by owner"
+): { deletedId: string } {
+  const db = getDb();
+  const existing = db.prepare("SELECT * FROM expenses WHERE id = ?").get(id) as
+    | Expense
+    | undefined;
+  if (!existing) {
+    throw new BusinessError("EXPENSE_NOT_FOUND", "Expense not found.", 404);
+  }
+
+  const now = nowIso();
+  const tx = db.transaction(() => {
+    db.prepare("DELETE FROM expenses WHERE id = ?").run(id);
+    refreshClosedSessionReconciliation(existing.counter_session_id);
+    writeAuditLog({
+      entityType: "expense",
+      entityId: id,
+      action: "expense_deleted",
+      details: {
+        title: existing.title,
+        amount: existing.amount,
+        category: existing.category,
+        payment_method: existing.payment_method,
+      },
+      counterSessionId: existing.counter_session_id,
+      businessDate: existing.business_date,
+      reason,
+      createdAt: now,
+    });
+  });
+
+  tx();
+  return { deletedId: id };
+}

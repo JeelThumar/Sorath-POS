@@ -159,3 +159,13 @@ export async function deleteOrderFromSupabase(orderId: string): Promise<void> {
     console.warn("Supabase delete order warning:", err);
   }
 }
+
+export async function deleteExpenseFromSupabase(expenseId: string): Promise<void> {
+  const client = getSupabaseServerClient();
+  if (!client) return;
+  try {
+    await client.from("expenses").delete().eq("id", expenseId);
+  } catch (err) {
+    console.warn("Supabase delete expense warning:", err);
+  }
+}
