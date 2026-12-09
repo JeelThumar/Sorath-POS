@@ -9,6 +9,15 @@ export const metadata: Metadata = {
   description:
     "Mobile-first Point of Sale & Business Management System for SORATH KHAJUR DOODH — Farms to Family",
   manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "SORATH POS",
+  },
+  icons: {
+    icon: "/icon.png",
+    apple: "/apple-icon.png",
+  },
 };
 
 export const viewport: Viewport = {

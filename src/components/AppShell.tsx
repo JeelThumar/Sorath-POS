@@ -16,6 +16,7 @@ import {
   Settings,
   Lock,
   LogOut,
+  Smartphone,
   X,
 } from "lucide-react";
 import { Button } from "./ui/Button";
@@ -46,6 +47,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [pinError, setPinError] = useState("");
   const [authUser, setAuthUser] = useState<{ id: string; name: string; email: string } | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<{
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: string }>;
+  } | null>(null);
+  const [isIos, setIsIos] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
+
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsStandalone(standalone);
+    const ua = window.navigator.userAgent.toLowerCase();
+    setIsIos(/iphone|ipad|ipod/.test(ua));
+
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(
+        e as unknown as {
+          prompt: () => Promise<void>;
+          userChoice: Promise<{ outcome: string }>;
+        }
+      );
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
 
   useEffect(() => {
     fetch("/api/auth")
@@ -347,6 +378,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
+
+              {!isStandalone && installPrompt && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await installPrompt.prompt();
+                    await installPrompt.userChoice;
+                    setInstallPrompt(null);
+                  }}
+                  className="flex items-center justify-center gap-2 p-3 rounded-full bg-[var(--color-accent-default)] text-white text-sm font-medium mt-1 cursor-pointer"
+                >
+                  <Smartphone className="w-4 h-4" />
+                  Install App on Phone
+                </button>
+              )}
+
+              {!isStandalone && isIos && !installPrompt && (
+                <div className="p-3 rounded-[14px] bg-white border border-[var(--color-border-hairline)] text-xs text-[var(--color-text-secondary)] text-center">
+                  On iPhone: tap <strong className="text-[var(--color-text-primary)]">Share</strong> →{" "}
+                  <strong className="text-[var(--color-text-primary)]">Add to Home Screen</strong> to install SORATH POS.
+                </div>
+              )}
 
               <button
                 type="button"
