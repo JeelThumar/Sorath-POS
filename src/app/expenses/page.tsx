@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Plus, Edit2, Trash2, Banknote, Smartphone } from "lucide-react";
+import { Plus, Edit2, Trash2, Banknote, Smartphone, FileSpreadsheet } from "lucide-react";
+import { exportExpensesToExcel } from "@/lib/excel-export";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
@@ -172,10 +173,24 @@ export default function ExpensesPage() {
             Cash & UPI expenses tracked separately
           </p>
         </div>
-        <Button variant="gold" size="md" onClick={openAdd}>
-          <Plus className="w-4 h-4" />
-          Add Expense
-        </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={expenses.length === 0}
+            onClick={() => {
+              exportExpensesToExcel(expenses);
+              showToast(`Exported ${expenses.length} expenses to Excel`, "success");
+            }}
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            Export Excel
+          </Button>
+          <Button variant="gold" size="md" onClick={openAdd}>
+            <Plus className="w-4 h-4" />
+            Add Expense
+          </Button>
+        </div>
       </div>
 
       {/* Summary Strip */}

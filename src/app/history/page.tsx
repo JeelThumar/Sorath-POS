@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import {
+  FileSpreadsheet,
   FileText,
   Filter,
   RotateCcw,
@@ -10,6 +11,7 @@ import {
   Banknote,
   Smartphone,
 } from "lucide-react";
+import { exportOrdersToExcel } from "@/lib/excel-export";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
@@ -167,14 +169,28 @@ export default function OrderHistoryPage() {
             orders are preserved
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setShowFilters((v) => !v)}
-        >
-          <Filter className="w-4 h-4" />
-          Filters
-        </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={orders.length === 0}
+            onClick={() => {
+              exportOrdersToExcel(orders);
+              showToast(`Exported ${orders.length} orders to Excel`, "success");
+            }}
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            Export Excel
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowFilters((v) => !v)}
+          >
+            <Filter className="w-4 h-4" />
+            Filters
+          </Button>
+        </div>
       </div>
 
       {/* Separate Clean Segmented Filter Bars */}
