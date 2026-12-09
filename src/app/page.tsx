@@ -168,13 +168,10 @@ export default function DashboardPage() {
               className="w-9 h-9 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl object-cover border border-[var(--color-border-hairline)] shrink-0"
             />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between sm:justify-start gap-2">
-                <h1 className="text-[14px] sm:text-xl font-semibold text-[var(--color-text-primary)] tracking-[-0.3px] truncate">
+              <div className="flex items-center gap-2">
+                <h1 className="text-[15px] sm:text-xl font-semibold text-[var(--color-text-primary)] tracking-[-0.3px] truncate">
                   SORATH KHAJUR DOODH
                 </h1>
-                <Badge variant={activeSession ? "success" : "default"} className="shrink-0">
-                  {activeSession ? "Counter Open" : "Counter Closed"}
-                </Badge>
               </div>
               <div className="mt-0.5 flex items-center justify-between sm:justify-start gap-2 text-[11px] sm:text-xs text-[var(--color-text-secondary)]">
                 <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
