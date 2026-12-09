@@ -119,6 +119,9 @@ export default function DashboardPage() {
       }
       const res = await fetch(`/api/dashboard?${params.toString()}`);
       const json = await res.json();
+      if (!res.ok || !json?.metrics) {
+        return;
+      }
       setData(json);
     } finally {
       setLoading(false);
@@ -130,7 +133,7 @@ export default function DashboardPage() {
   }, [loadDashboard]);
 
   const activeSession =
-    data?.currentSessionSummary?.session.status === "open"
+    data?.currentSessionSummary?.session?.status === "open"
       ? data.currentSessionSummary
       : null;
 
@@ -269,7 +272,7 @@ export default function DashboardPage() {
               <span className="text-[17px] font-normal text-[var(--color-text-on-inverse-secondary)]">₹</span>
               <span>
                 {new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(
-                  data?.metrics.total_sales ?? 0
+                  data?.metrics?.total_sales ?? 0
                 )}
               </span>
             </div>
@@ -282,7 +285,7 @@ export default function DashboardPage() {
                 Cash
               </div>
               <div className="text-xs font-semibold text-white tabular-nums mt-0.5">
-                {formatINR(data?.metrics.cash_collection ?? 0)}
+                {formatINR(data?.metrics?.cash_collection ?? 0)}
               </div>
             </div>
             <div className="px-3 py-2 rounded-[12px] bg-[#2a2b2e]">
@@ -291,7 +294,7 @@ export default function DashboardPage() {
                 UPI
               </div>
               <div className="text-xs font-semibold text-white tabular-nums mt-0.5">
-                {formatINR(data?.metrics.upi_collection ?? 0)}
+                {formatINR(data?.metrics?.upi_collection ?? 0)}
               </div>
             </div>
           </div>
@@ -309,7 +312,7 @@ export default function DashboardPage() {
               </span>
             </div>
             <div className="mt-3 text-[26px] font-medium tracking-[-0.5px] tabular-nums text-[var(--color-text-primary)]">
-              {String(data?.metrics.total_orders ?? 0)}
+              {String(data?.metrics?.total_orders ?? 0)}
             </div>
           </div>
 
@@ -319,7 +322,7 @@ export default function DashboardPage() {
                 Cups / Plates
               </div>
               <div className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums mt-0.5">
-                {data?.metrics.total_items_sold ?? 0}
+                {data?.metrics?.total_items_sold ?? 0}
               </div>
             </div>
             <div className="px-3 py-2 rounded-[12px] bg-[var(--color-surface-secondary)]">
@@ -327,7 +330,7 @@ export default function DashboardPage() {
                 Cancelled
               </div>
               <div className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums mt-0.5">
-                {data?.metrics.cancelled_orders ?? 0}
+                {data?.metrics?.cancelled_orders ?? 0}
               </div>
             </div>
           </div>
@@ -348,7 +351,7 @@ export default function DashboardPage() {
               <span className="text-[17px] font-normal text-[var(--color-text-secondary)]">₹</span>
               <span>
                 {new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(
-                  data?.metrics.total_expenses ?? 0
+                  data?.metrics?.total_expenses ?? 0
                 )}
               </span>
             </div>
@@ -360,7 +363,7 @@ export default function DashboardPage() {
                 Cash Exp
               </div>
               <div className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums mt-0.5">
-                {formatINR(data?.metrics.cash_expenses ?? 0)}
+                {formatINR(data?.metrics?.cash_expenses ?? 0)}
               </div>
             </div>
             <div className="px-3 py-2 rounded-[12px] bg-[var(--color-surface-secondary)]">
@@ -368,7 +371,7 @@ export default function DashboardPage() {
                 UPI Exp
               </div>
               <div className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums mt-0.5">
-                {formatINR(data?.metrics.upi_expenses ?? 0)}
+                {formatINR(data?.metrics?.upi_expenses ?? 0)}
               </div>
             </div>
           </div>
@@ -389,7 +392,7 @@ export default function DashboardPage() {
               <span className="text-[17px] font-normal text-[var(--color-text-secondary)]">₹</span>
               <span>
                 {new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(
-                  data?.metrics.net_sales_after_expenses ?? 0
+                  data?.metrics?.net_sales_after_expenses ?? 0
                 )}
               </span>
             </div>
@@ -401,7 +404,7 @@ export default function DashboardPage() {
                 Avg / Day
               </div>
               <div className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums mt-0.5">
-                {formatINR(data?.metrics.avg_daily_sales ?? 0)}
+                {formatINR(data?.metrics?.avg_daily_sales ?? 0)}
               </div>
             </div>
             <div className="px-3 py-2 rounded-[12px] bg-[var(--color-accent-soft)]">
@@ -409,7 +412,7 @@ export default function DashboardPage() {
                 30d Forecast
               </div>
               <div className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums mt-0.5">
-                {formatINR(data?.metrics.projected_monthly_sales ?? 0)}
+                {formatINR(data?.metrics?.projected_monthly_sales ?? 0)}
               </div>
             </div>
           </div>
@@ -495,8 +498,8 @@ export default function DashboardPage() {
             </p>
           </div>
           <CashVsUpiChart
-            cash={data?.metrics.cash_collection ?? 0}
-            upi={data?.metrics.upi_collection ?? 0}
+            cash={data?.metrics?.cash_collection ?? 0}
+            upi={data?.metrics?.upi_collection ?? 0}
           />
         </div>
       </div>
