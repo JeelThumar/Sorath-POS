@@ -1,0 +1,16 @@
+{
+  "name": "SORATH POS — Khajur Doodh",
+  "short_name": "SORATH POS",
+  "description": "Mobile-first Point of Sale & Business Management for SORATH KHAJUR DOODH",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F1E5CE",
+  "theme_color": "#54331F",
+  "icons": [
+    {
+      "src": "/brand/sorath-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
