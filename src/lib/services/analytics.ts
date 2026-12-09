@@ -11,6 +11,88 @@ import { listProducts } from "./inventory";
 
 export type DashboardRange = "today" | "yesterday" | "7d" | "month" | "custom";
 
+export interface RangeMetrics {
+  total_sales: number;
+  total_orders: number;
+  total_items_sold: number;
+  cancelled_orders: number;
+  cash_collection: number;
+  upi_collection: number;
+  total_expenses: number;
+  cash_expenses: number;
+  upi_expenses: number;
+  total_refunds: number;
+  net_sales_after_expenses: number;
+}
+
+function computeRangeMetrics(
+  db: ReturnType<typeof getDb>,
+  startDate: string,
+  endDate: string
+): RangeMetrics {
+  const salesAgg = db
+    .prepare(
+      `SELECT
+        COUNT(*) as total_orders,
+        COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0) as completed_orders,
+        COALESCE(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END), 0) as cancelled_orders,
+        COALESCE(SUM(CASE WHEN status = 'completed' THEN total ELSE 0 END), 0) as total_sales,
+        COALESCE(SUM(CASE WHEN status = 'completed' AND payment_method = 'Cash' THEN total ELSE 0 END), 0) as cash_collection,
+        COALESCE(SUM(CASE WHEN status = 'completed' AND payment_method = 'UPI' THEN total ELSE 0 END), 0) as upi_collection,
+        COALESCE(SUM(refund_amount), 0) as total_refunds
+      FROM orders
+      WHERE business_date BETWEEN ? AND ?`
+    )
+    .get(startDate, endDate) as {
+    total_orders: number;
+    completed_orders: number;
+    cancelled_orders: number;
+    total_sales: number;
+    cash_collection: number;
+    upi_collection: number;
+    total_refunds: number;
+  };
+
+  const itemsAgg = db
+    .prepare(
+      `SELECT COALESCE(SUM(oi.quantity), 0) as total_items_sold
+       FROM order_items oi
+       JOIN orders o ON oi.order_id = o.id
+       WHERE o.status = 'completed' AND o.business_date BETWEEN ? AND ?`
+    )
+    .get(startDate, endDate) as { total_items_sold: number };
+
+  const expenseAgg = db
+    .prepare(
+      `SELECT
+        COALESCE(SUM(amount), 0) as total_expenses,
+        COALESCE(SUM(CASE WHEN payment_method = 'Cash' THEN amount ELSE 0 END), 0) as cash_expenses,
+        COALESCE(SUM(CASE WHEN payment_method = 'UPI' THEN amount ELSE 0 END), 0) as upi_expenses
+      FROM expenses
+      WHERE business_date BETWEEN ? AND ?`
+    )
+    .get(startDate, endDate) as {
+    total_expenses: number;
+    cash_expenses: number;
+    upi_expenses: number;
+  };
+
+  return {
+    total_sales: salesAgg.total_sales,
+    total_orders: salesAgg.completed_orders,
+    total_items_sold: itemsAgg.total_items_sold,
+    cancelled_orders: salesAgg.cancelled_orders,
+    cash_collection: salesAgg.cash_collection,
+    upi_collection: salesAgg.upi_collection,
+    total_expenses: expenseAgg.total_expenses,
+    cash_expenses: expenseAgg.cash_expenses,
+    upi_expenses: expenseAgg.upi_expenses,
+    total_refunds: salesAgg.total_refunds,
+    net_sales_after_expenses:
+      Number(salesAgg.total_sales) - Number(expenseAgg.total_expenses),
+  };
+}
+
 export function resolveBusinessDateRange(
   range: DashboardRange,
   customStart?: string,
@@ -66,54 +148,14 @@ export function getDashboardData(params: {
     params.endDate
   );
 
-  const salesAgg = db
-    .prepare(
-      `SELECT
-        COUNT(*) as total_orders,
-        COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0) as completed_orders,
-        COALESCE(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END), 0) as cancelled_orders,
-        COALESCE(SUM(CASE WHEN status = 'completed' THEN total ELSE 0 END), 0) as total_sales,
-        COALESCE(SUM(CASE WHEN status = 'completed' THEN discount ELSE 0 END), 0) as total_discounts,
-        COALESCE(SUM(CASE WHEN status = 'completed' AND payment_method = 'Cash' THEN total ELSE 0 END), 0) as cash_collection,
-        COALESCE(SUM(CASE WHEN status = 'completed' AND payment_method = 'UPI' THEN total ELSE 0 END), 0) as upi_collection,
-        COALESCE(SUM(refund_amount), 0) as total_refunds
-      FROM orders
-      WHERE business_date BETWEEN ? AND ?`
-    )
-    .get(startDate, endDate) as {
-    total_orders: number;
-    completed_orders: number;
-    cancelled_orders: number;
-    total_sales: number;
-    total_discounts: number;
-    cash_collection: number;
-    upi_collection: number;
-    total_refunds: number;
-  };
-
-  const itemsAgg = db
-    .prepare(
-      `SELECT COALESCE(SUM(oi.quantity), 0) as total_items_sold
-       FROM order_items oi
-       JOIN orders o ON oi.order_id = o.id
-       WHERE o.status = 'completed' AND o.business_date BETWEEN ? AND ?`
-    )
-    .get(startDate, endDate) as { total_items_sold: number };
-
-  const expenseAgg = db
-    .prepare(
-      `SELECT
-        COALESCE(SUM(amount), 0) as total_expenses,
-        COALESCE(SUM(CASE WHEN payment_method = 'Cash' THEN amount ELSE 0 END), 0) as cash_expenses,
-        COALESCE(SUM(CASE WHEN payment_method = 'UPI' THEN amount ELSE 0 END), 0) as upi_expenses
-      FROM expenses
-      WHERE business_date BETWEEN ? AND ?`
-    )
-    .get(startDate, endDate) as {
-    total_expenses: number;
-    cash_expenses: number;
-    upi_expenses: number;
-  };
+  const primaryMetrics = computeRangeMetrics(db, startDate, endDate);
+  const todayMetrics = computeRangeMetrics(
+    db,
+    activeBusinessDate,
+    activeBusinessDate
+  );
+  const monthStart = `${activeBusinessDate.slice(0, 7)}-01`;
+  const monthMetrics = computeRangeMetrics(db, monthStart, activeBusinessDate);
 
   const trendRows = db
     .prepare(
@@ -168,9 +210,6 @@ export function getDashboardData(params: {
     ? computeSessionSummary(latestSession.id)
     : null;
 
-  const netSalesAfterExpenses =
-    Number(salesAgg.total_sales) - Number(expenseAgg.total_expenses);
-
   const forecastAgg = db
     .prepare(
       `SELECT
@@ -196,21 +235,13 @@ export function getDashboardData(params: {
     endDate,
     activeBusinessDate,
     metrics: {
-      total_sales: salesAgg.total_sales,
-      total_orders: salesAgg.completed_orders,
-      total_items_sold: itemsAgg.total_items_sold,
-      cancelled_orders: salesAgg.cancelled_orders,
-      cash_collection: salesAgg.cash_collection,
-      upi_collection: salesAgg.upi_collection,
-      total_expenses: expenseAgg.total_expenses,
-      cash_expenses: expenseAgg.cash_expenses,
-      upi_expenses: expenseAgg.upi_expenses,
-      total_refunds: salesAgg.total_refunds,
-      net_sales_after_expenses: netSalesAfterExpenses,
+      ...primaryMetrics,
       avg_daily_sales: avgDailySales,
       projected_monthly_sales: projectedMonthlySales,
       forecast_days_count: forecastAgg.days_count,
     },
+    todayMetrics,
+    monthMetrics,
     trend: trendRows,
     productSales,
     lowStockAlerts,

@@ -39,27 +39,32 @@ import type { Order, Product, SessionSummary } from "@/lib/types";
 
 type RangeType = "today" | "yesterday" | "7d" | "month" | "custom";
 
+interface RangeMetricsSnapshot {
+  total_sales: number;
+  total_orders: number;
+  total_items_sold: number;
+  cancelled_orders: number;
+  cash_collection: number;
+  upi_collection: number;
+  total_expenses: number;
+  cash_expenses: number;
+  upi_expenses: number;
+  total_refunds: number;
+  net_sales_after_expenses: number;
+}
+
 interface DashboardResponse {
   range: RangeType;
   startDate: string;
   endDate: string;
   activeBusinessDate: string;
-  metrics: {
-    total_sales: number;
-    total_orders: number;
-    total_items_sold: number;
-    cancelled_orders: number;
-    cash_collection: number;
-    upi_collection: number;
-    total_expenses: number;
-    cash_expenses: number;
-    upi_expenses: number;
-    total_refunds: number;
-    net_sales_after_expenses: number;
+  metrics: RangeMetricsSnapshot & {
     avg_daily_sales: number;
     projected_monthly_sales: number;
     forecast_days_count: number;
   };
+  todayMetrics?: RangeMetricsSnapshot;
+  monthMetrics?: RangeMetricsSnapshot;
   trend: Array<{
     business_date: string;
     order_count: number;
@@ -79,7 +84,7 @@ interface DashboardResponse {
 }
 
 export default function DashboardPage() {
-  const [range, setRange] = useState<RangeType>("today");
+  const [range, setRange] = useState<RangeType>("month");
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
   const [data, setData] = useState<DashboardResponse | null>(null);
@@ -136,6 +141,20 @@ export default function DashboardPage() {
     data?.currentSessionSummary?.session?.status === "open"
       ? data.currentSessionSummary
       : null;
+
+  const isMonthView = range === "month";
+  const secondaryMetrics = isMonthView ? data?.todayMetrics : data?.monthMetrics;
+  const secondaryTag = isMonthView ? "Today" : "Month";
+  const rangePrefix =
+    range === "month"
+      ? "Monthly"
+      : range === "today"
+        ? "Today's"
+        : range === "yesterday"
+          ? "Yesterday's"
+          : range === "7d"
+            ? "7 Days"
+            : "Period";
 
   return (
     <div className="space-y-3.5 sm:space-y-5">
@@ -223,10 +242,10 @@ export default function DashboardPage() {
         <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white border border-[var(--color-border-hairline)] overflow-x-auto max-w-full">
           {(
             [
+              { id: "month", label: "Month" },
               { id: "today", label: "Today" },
               { id: "yesterday", label: "Yesterday" },
               { id: "7d", label: "7 Days" },
-              { id: "month", label: "Month" },
               { id: "custom", label: "Custom" },
             ] as Array<{ id: RangeType; label: string }>
           ).map((tab) => (
@@ -275,7 +294,7 @@ export default function DashboardPage() {
                   <IndianRupee className="w-4 h-4" />
                 </div>
                 <span className="text-[13px] font-medium text-[var(--color-text-on-inverse-secondary)]">
-                  Total Sales
+                  {rangePrefix} Sales
                 </span>
               </div>
             </div>
@@ -308,10 +327,18 @@ export default function DashboardPage() {
                 {formatINR(data?.metrics?.upi_collection ?? 0)}
               </div>
             </div>
+            <div className="col-span-2 px-3 py-2 rounded-[12px] bg-[#2a2b2e] flex items-center justify-between">
+              <span className="text-[11px] font-medium text-[var(--color-text-on-inverse-secondary)]">
+                {secondaryTag} Sales
+              </span>
+              <span className="text-xs font-semibold text-white tabular-nums">
+                {formatINR(secondaryMetrics?.total_sales ?? 0)}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* 2. Total Orders (Card with Cups/Plates & Cancelled mini-KPIs) */}
+        {/* 2. Orders (Card with Cups/Plates, Cancelled & Today/Month swap mini-KPIs) */}
         <div className="rounded-[16px] border border-[var(--color-border-hairline)] bg-[var(--color-surface-card)] p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5">
@@ -319,7 +346,7 @@ export default function DashboardPage() {
                 <ShoppingBag className="w-4 h-4" />
               </div>
               <span className="text-[13px] font-medium text-[var(--color-text-secondary)]">
-                Total Orders
+                {rangePrefix} Orders
               </span>
             </div>
             <div className="mt-3 text-[26px] font-medium tracking-[-0.5px] tabular-nums text-[var(--color-text-primary)]">
@@ -344,10 +371,26 @@ export default function DashboardPage() {
                 {data?.metrics?.cancelled_orders ?? 0}
               </div>
             </div>
+            <div className="px-3 py-2 rounded-[12px] bg-[var(--color-accent-soft)]">
+              <div className="text-[11px] font-medium text-[var(--color-accent-default)]">
+                {secondaryTag} Orders
+              </div>
+              <div className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums mt-0.5">
+                {secondaryMetrics?.total_orders ?? 0}
+              </div>
+            </div>
+            <div className="px-3 py-2 rounded-[12px] bg-[var(--color-accent-soft)]">
+              <div className="text-[11px] font-medium text-[var(--color-accent-default)]">
+                {secondaryTag} Cups
+              </div>
+              <div className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums mt-0.5">
+                {secondaryMetrics?.total_items_sold ?? 0}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* 3. Total Expenses (with Cash & UPI mini-KPIs) */}
+        {/* 3. Expenses (with Cash, UPI & Today/Month swap mini-KPIs) */}
         <div className="rounded-[16px] border border-[var(--color-border-hairline)] bg-[var(--color-surface-card)] p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5">
@@ -355,7 +398,7 @@ export default function DashboardPage() {
                 <ReceiptText className="w-4 h-4" />
               </div>
               <span className="text-[13px] font-medium text-[var(--color-text-secondary)]">
-                Total Expenses
+                {rangePrefix} Expenses
               </span>
             </div>
             <div className="mt-3 text-[26px] font-medium tracking-[-0.5px] tabular-nums text-[var(--color-text-primary)] flex items-baseline gap-0.5">
@@ -385,6 +428,14 @@ export default function DashboardPage() {
                 {formatINR(data?.metrics?.upi_expenses ?? 0)}
               </div>
             </div>
+            <div className="col-span-2 px-3 py-2 rounded-[12px] bg-[var(--color-surface-secondary)] flex items-center justify-between">
+              <span className="text-[11px] font-medium text-[var(--color-text-secondary)]">
+                {secondaryTag} Expenses
+              </span>
+              <span className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums">
+                {formatINR(secondaryMetrics?.total_expenses ?? 0)}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -396,7 +447,7 @@ export default function DashboardPage() {
                 <TrendingUp className="w-4 h-4" />
               </div>
               <span className="text-[13px] font-medium text-[var(--color-text-secondary)]">
-                Net Sales (After Exp)
+                {rangePrefix} Net Sales
               </span>
             </div>
             <div className="mt-3 text-[26px] font-medium tracking-[-0.5px] tabular-nums text-[var(--color-text-primary)] flex items-baseline gap-0.5">
@@ -425,6 +476,14 @@ export default function DashboardPage() {
               <div className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums mt-0.5">
                 {formatINR(data?.metrics?.projected_monthly_sales ?? 0)}
               </div>
+            </div>
+            <div className="col-span-2 px-3 py-2 rounded-[12px] bg-[var(--color-surface-secondary)] flex items-center justify-between">
+              <span className="text-[11px] font-medium text-[var(--color-text-secondary)]">
+                {secondaryTag} Net Sales
+              </span>
+              <span className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums">
+                {formatINR(secondaryMetrics?.net_sales_after_expenses ?? 0)}
+              </span>
             </div>
           </div>
         </div>
