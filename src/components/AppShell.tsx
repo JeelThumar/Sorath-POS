@@ -23,8 +23,8 @@ import { Button } from "./ui/Button";
 
 const PRIMARY_TABS = [
   { href: "/", label: "Home", icon: LayoutDashboard },
-  { href: "/orders/new", label: "New Order", icon: Plus, prominent: true },
   { href: "/history", label: "History", icon: History },
+  { href: "/orders/new", label: "New Order", icon: Plus, prominent: true },
   { href: "/expenses", label: "Expenses", icon: ReceiptText },
 ];
 
