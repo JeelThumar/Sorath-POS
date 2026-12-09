@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-utils";
 import { deleteOrder, getOrderById } from "@/lib/services/orders";
-import { deleteOrderFromSupabase, pushTableToSupabase } from "@/lib/supabase-sync";
+import {
+  deleteOrderFromSupabase,
+  ensureHydratedFromSupabase,
+  pushTableToSupabase,
+} from "@/lib/supabase-sync";
 
 export async function GET(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    await ensureHydratedFromSupabase();
     const { id } = await context.params;
     const order = getOrderById(id);
     if (!order) {
@@ -24,6 +29,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    await ensureHydratedFromSupabase();
     const { id } = await context.params;
     const body = await req.json().catch(() => ({}));
     const result = deleteOrder(id, body.reason || "Deleted by owner");
