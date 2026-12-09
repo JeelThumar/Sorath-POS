@@ -139,8 +139,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-3.5 sm:space-y-5">
-      {/* SORATH Ledger·Ember Header */}
-      <header className="card-minimal p-3 sm:p-5">
+      {/* SORATH Ledger·Ember Header (edge-to-edge top app bar on mobile, card on sm+) */}
+      <header className="-mx-4 -mt-4 sm:mx-0 sm:mt-0 bg-[var(--color-surface-card)] border-b border-[var(--color-border-hairline)] sm:border sm:rounded-[16px] px-4 py-3 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
           <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             <img
@@ -161,7 +161,8 @@ export default function DashboardPage() {
                 <span>{clockText || "IST"}</span>
                 <span>•</span>
                 <span className="font-medium text-[var(--color-text-primary)]">
-                  Biz: {data ? formatBusinessDate(data.activeBusinessDate) : "..."}
+                  Business Date:{" "}
+                  {data ? formatBusinessDate(data.activeBusinessDate) : "—"}
                 </span>
                 {activeSession && (
                   <>
