@@ -30,8 +30,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${GeistSans.variable} h-full antialiased`}>
-      <body className={`${GeistSans.className} min-h-full bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] selection:bg-[#ee5d16]/20`}>
+    <html lang="en" className={`${GeistSans.variable} h-full antialiased`} suppressHydrationWarning>
+      <body
+        suppressHydrationWarning
+        className={`${GeistSans.className} min-h-full bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)] selection:bg-[#ee5d16]/20`}
+      >
         <ToastProvider>
           <AppShell>{children}</AppShell>
         </ToastProvider>
