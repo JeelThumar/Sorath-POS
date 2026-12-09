@@ -10,6 +10,9 @@ export function getDbPath(): string {
   if (process.env.SORATH_DB_PATH) {
     return process.env.SORATH_DB_PATH;
   }
+  if (process.env.VERCEL === "1") {
+    return "/tmp/sorath.db";
+  }
   return path.join(process.cwd(), "data", "sorath.db");
 }
 
