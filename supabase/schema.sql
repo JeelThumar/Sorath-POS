@@ -148,7 +148,11 @@ create table if not exists public.audit_logs (
   created_at text not null
 );
 
--- Enable RLS and allow access with project key
+-- Enable RLS and grant access for anon/authenticated clients
+grant usage on schema public to anon, authenticated;
+grant all on all tables in schema public to anon, authenticated;
+grant all on all sequences in schema public to anon, authenticated;
+
 alter table public.product_categories enable row level security;
 alter table public.products enable row level security;
 alter table public.counter_sessions enable row level security;
