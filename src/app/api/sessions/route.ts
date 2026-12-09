@@ -7,10 +7,11 @@ import {
   listSessions,
   openSession,
 } from "@/lib/services/sessions";
-import { pushTableToSupabase } from "@/lib/supabase-sync";
+import { pushTableToSupabase, ensureHydratedFromSupabase } from "@/lib/supabase-sync";
 
 export async function GET(req: NextRequest) {
   try {
+    await ensureHydratedFromSupabase();
     const status = req.nextUrl.searchParams.get("status") as
       | "open"
       | "closed"

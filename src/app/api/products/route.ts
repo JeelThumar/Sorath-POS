@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-utils";
 import { createProduct, listProducts } from "@/lib/services/inventory";
+import { ensureHydratedFromSupabase } from "@/lib/supabase-sync";
 
 export async function GET(req: NextRequest) {
   try {
+    await ensureHydratedFromSupabase();
     const includeArchived =
       req.nextUrl.searchParams.get("includeArchived") === "true";
     const products = listProducts(includeArchived);

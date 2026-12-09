@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-utils";
 import { getAuthUserFromRequest } from "@/lib/auth";
 import { createExpense, listExpenses } from "@/lib/services/expenses";
-import { pushTableToSupabase } from "@/lib/supabase-sync";
+import { pushTableToSupabase, ensureHydratedFromSupabase } from "@/lib/supabase-sync";
 import type { PaymentMethod } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
   try {
+    await ensureHydratedFromSupabase();
     const sp = req.nextUrl.searchParams;
     const expenses = listExpenses({
       category: sp.get("category") || undefined,

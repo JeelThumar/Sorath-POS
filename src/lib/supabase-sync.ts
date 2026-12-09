@@ -2,6 +2,17 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getDb } from "./db";
 
 let cachedClient: SupabaseClient | null = null;
+let lastHydratedAt = 0;
+
+export async function ensureHydratedFromSupabase(force = false): Promise<void> {
+  const { configured } = getSupabaseConfig();
+  if (!configured) return;
+  const now = Date.now();
+  // Re-sync from Supabase if never hydrated in this lambda or > 15s stale
+  if (!force && now - lastHydratedAt < 15000) return;
+  lastHydratedAt = now;
+  await pullFromSupabase();
+}
 
 export function getSupabaseConfig() {
   const url =
