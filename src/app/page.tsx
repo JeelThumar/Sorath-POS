@@ -158,76 +158,108 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-3.5 sm:space-y-5">
-      {/* SORATH Ledger·Ember Header (edge-to-edge top app bar on mobile, card on sm+) */}
-      <header className="-mx-4 -mt-4 sm:mx-0 sm:mt-0 bg-[var(--color-surface-card)] border-b border-[var(--color-border-hairline)] sm:border sm:rounded-[16px] px-4 py-3 sm:p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+      {/* SORATH Ledger·Ember Header (compact edge-to-edge top bar on mobile, card on sm+) */}
+      <header className="-mx-4 -mt-4 sm:mx-0 sm:mt-0 bg-[var(--color-surface-card)] border-b border-[var(--color-border-hairline)] sm:border sm:rounded-[16px] px-3.5 py-2.5 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             <img
               src="/brand/sorath-logo.jpg"
               alt="SORATH KHAJUR DOODH"
-              className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl object-cover border border-[var(--color-border-hairline)] shrink-0"
+              className="w-9 h-9 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl object-cover border border-[var(--color-border-hairline)] shrink-0"
             />
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between sm:justify-start gap-2">
-                <h1 className="text-[15px] sm:text-xl font-semibold text-[var(--color-text-primary)] tracking-[-0.3px] truncate">
+                <h1 className="text-[14px] sm:text-xl font-semibold text-[var(--color-text-primary)] tracking-[-0.3px] truncate">
                   SORATH KHAJUR DOODH
                 </h1>
                 <Badge variant={activeSession ? "success" : "default"} className="shrink-0">
                   {activeSession ? "Counter Open" : "Counter Closed"}
                 </Badge>
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-[var(--color-text-secondary)]">
-                <span>{clockText || "IST"}</span>
-                <span>•</span>
-                <span className="font-medium text-[var(--color-text-primary)]">
-                  Business Date:{" "}
-                  {data ? formatBusinessDate(data.activeBusinessDate) : "—"}
-                </span>
-                {activeSession && (
-                  <>
-                    <span>•</span>
-                    <span className="inline-flex items-center gap-1 text-[var(--color-status-income)] font-medium">
-                      <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                      {formatDuration(activeSession.session.opened_at)}
-                    </span>
-                  </>
-                )}
+              <div className="mt-0.5 flex items-center justify-between sm:justify-start gap-2 text-[11px] sm:text-xs text-[var(--color-text-secondary)]">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
+                  <span className="hidden sm:inline">{clockText || "IST"}</span>
+                  <span className="hidden sm:inline">•</span>
+                  <span className="font-medium text-[var(--color-text-primary)] truncate">
+                    Business Date: {data ? formatBusinessDate(data.activeBusinessDate) : "—"}
+                  </span>
+                  {activeSession && (
+                    <>
+                      <span>•</span>
+                      <span className="inline-flex items-center gap-0.5 text-[var(--color-status-income)] font-medium shrink-0">
+                        <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                        {formatDuration(activeSession.session.opened_at)}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                {/* Mobile inline actions (no wasted row) */}
+                <div className="flex sm:hidden items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={loadDashboard}
+                    aria-label="Refresh"
+                    className="w-7 h-7 rounded-full border border-[var(--color-border-hairline)] bg-[var(--color-surface-secondary)] flex items-center justify-center text-[var(--color-text-primary)] cursor-pointer"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+                  </button>
+                  {activeSession ? (
+                    <button
+                      type="button"
+                      onClick={() => setCloseModal(true)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--color-status-expense)] text-white text-[11px] font-medium cursor-pointer"
+                    >
+                      <Square className="w-3 h-3" />
+                      Close
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={!data && loading}
+                      onClick={() => setOpenModal(true)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--color-action-primary)] text-white text-[11px] font-medium cursor-pointer disabled:opacity-50"
+                    >
+                      <Play className="w-3 h-3" />
+                      Open
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-end sm:justify-start gap-2 shrink-0">
+          {/* Desktop/tablet actions */}
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
             <Button
               variant="outline"
               size="sm"
               onClick={loadDashboard}
               aria-label="Refresh"
             >
-              <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             </Button>
             {activeSession ? (
               <Button
                 variant="danger"
-                size="sm"
-                className="sm:px-4 sm:py-2 sm:text-sm"
+                size="md"
                 onClick={() => setCloseModal(true)}
               >
-                <Square className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <Square className="w-4 h-4" />
                 Close Counter
               </Button>
             ) : (
               <Button
                 variant="primary"
-                size="sm"
-                className="sm:px-4 sm:py-2 sm:text-sm"
+                size="md"
                 disabled={!data && loading}
                 onClick={() => setOpenModal(true)}
               >
-                <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <Play className="w-4 h-4" />
                 Open Counter
               </Button>
             )}
-            <Link href="/orders/new" className="hidden sm:inline-flex">
+            <Link href="/orders/new">
               <Button variant="gold" size="md">
                 <PlusCircle className="w-4 h-4" />
                 New Order
