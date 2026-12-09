@@ -138,37 +138,36 @@ export default function DashboardPage() {
       : null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5 sm:space-y-5">
       {/* SORATH Ledger·Ember Header */}
-      <header className="card-minimal p-4 sm:p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+      <header className="card-minimal p-3 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             <img
               src="/brand/sorath-logo.jpg"
               alt="SORATH KHAJUR DOODH"
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border border-[var(--color-border-hairline)] shrink-0"
+              className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl object-cover border border-[var(--color-border-hairline)] shrink-0"
             />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-semibold text-[var(--color-text-primary)] tracking-[-0.3px] truncate">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between sm:justify-start gap-2">
+                <h1 className="text-[15px] sm:text-xl font-semibold text-[var(--color-text-primary)] tracking-[-0.3px] truncate">
                   SORATH KHAJUR DOODH
                 </h1>
-                <Badge variant={activeSession ? "success" : "default"}>
+                <Badge variant={activeSession ? "success" : "default"} className="shrink-0">
                   {activeSession ? "Counter Open" : "Counter Closed"}
                 </Badge>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--color-text-secondary)]">
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-[var(--color-text-secondary)]">
                 <span>{clockText || "IST"}</span>
                 <span>•</span>
                 <span className="font-medium text-[var(--color-text-primary)]">
-                  Business Date:{" "}
-                  {data ? formatBusinessDate(data.activeBusinessDate) : "..."}
+                  Biz: {data ? formatBusinessDate(data.activeBusinessDate) : "..."}
                 </span>
                 {activeSession && (
                   <>
                     <span>•</span>
                     <span className="inline-flex items-center gap-1 text-[var(--color-status-income)] font-medium">
-                      <Clock className="w-3.5 h-3.5" />
+                      <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       {formatDuration(activeSession.session.opened_at)}
                     </span>
                   </>
@@ -177,28 +176,34 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center justify-end sm:justify-start gap-2 shrink-0">
             <Button
               variant="outline"
               size="sm"
               onClick={loadDashboard}
               aria-label="Refresh"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${loading ? "animate-spin" : ""}`} />
             </Button>
             {activeSession ? (
-              <Button variant="danger" size="md" onClick={() => setCloseModal(true)}>
-                <Square className="w-4 h-4" />
+              <Button
+                variant="danger"
+                size="sm"
+                className="sm:px-4 sm:py-2 sm:text-sm"
+                onClick={() => setCloseModal(true)}
+              >
+                <Square className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 Close Counter
               </Button>
             ) : (
               <Button
                 variant="primary"
-                size="md"
+                size="sm"
+                className="sm:px-4 sm:py-2 sm:text-sm"
                 disabled={!data && loading}
                 onClick={() => setOpenModal(true)}
               >
-                <Play className="w-4 h-4" />
+                <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 Open Counter
               </Button>
             )}
